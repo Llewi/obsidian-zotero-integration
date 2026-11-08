@@ -1,15 +1,30 @@
 ---
-category: literaturenote
-tags: {% if allTags %}{{allTags}}{% endif %}
-citekey: {{citekey}}
-status: unread
-dateread:
 {%- set readerAtt = (attachments | filterby("path", "endswith", ".pdf") | first) or (attachments | selectattr("path") | first) %}
-zotero-select: "{{desktopURI}}"
 {%- if readerAtt and readerAtt.desktopURI %}
 zotero-reader: "{{ readerAtt.pdfURI or (readerAtt.desktopURI | replace("zotero://select", "zotero://open-pdf")) }}"
 {%- endif %}
+zotero-select: "{{desktopURI}}"
+tags:
+{%- for c in collections %}
+  - "collection/{{ c.fullPath | replace(" ", "-") }}"
+{%- endfor %}
+  - zotero-item
 ---
+### {{title}}, {{date | format("YYYY")}}
+{%- set readerAtt = (attachments | filterby("path", "endswith", ".pdf") | first) or (attachments | selectattr("path") | first) %}
+{%- if readerAtt and readerAtt.desktopURI %}
+[Open in Zotero]({{ readerAtt.pdfURI or (readerAtt.desktopURI | replace("zotero://select", "zotero://open-pdf")) }}) [Select in Zotero]({{desktopURI}})
+{%- endif %}
+
+> {%- if markdownNotes %}
+>{{markdownNotes}}{%- endif -%}.
+
+
+> [!Abstract]
+> {%- if abstractNote %}
+> {{abstractNote}}
+> {%- endif -%}.
+> 
 
 > [!Cite]
 > {{bibliography}}
@@ -48,16 +63,6 @@ zotero-reader: "{{ readerAtt.pdfURI or (readerAtt.desktopURI | replace("zotero:/
 > {%- for attachment in attachments | selectattr("path") %}
 >  [{{attachment.title}}](file://{{attachment.path | replace(" ", "%20")}})
 {%- if attachment.desktopURI %} · [Open in Zotero reader]({{ attachment.pdfURI or (attachment.desktopURI | replace("zotero://select", "zotero://open-pdf")) }}){% endif %}  {%- endfor -%}.
-
-> [!Abstract]
-> {%- if abstractNote %}
-> {{abstractNote}}
-> {%- endif -%}.
-> 
-# Notes
-> {%- if markdownNotes %}
->{{markdownNotes}}{%- endif -%}.
-
 
 # Annotations
 {%- macro calloutHeader(type, color) -%}  
