@@ -86,13 +86,19 @@ Note
 {%- set base = a.attachment.pdfURI or (a.attachment.desktopURI | replace("zotero://select", "zotero://open-pdf")) %}
 {{calloutHeader(a.type, a.color)}}
 > {{a.annotatedText}}
-{%- if a.attachment.desktopURI %}
-{%- if a.source == "zotero" %}
+{% if a.comment %}
+> {{a.comment}}
+{% endif %}
+{% if a.imageRelativePath %}
+> ![[{{a.imageRelativePath}}]]
+{% endif %}
+{% if a.attachment.desktopURI %}
+{% if a.source == "zotero" %}
 > [p. {{a.pageLabel or a.page or "–"}}]({{base}}?{% if a.page %}page={{a.page}}&{% endif %}annotation={{a.id}})
-{%- else %}
+{% else %}
 > [p. {{a.pageLabel or a.page}}]({{base}}{% if a.page %}?page={{a.page}}{% endif %})
-{%- endif %}
-{%- endif %}
+{% endif %}
+{% endif %}
 {% endfor %}
 {% endif %}
 {% endpersist %}
