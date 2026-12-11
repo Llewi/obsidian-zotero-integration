@@ -5,6 +5,8 @@ Dataview snippet to find grey PDF annotations in all zotero-items
 const GREY   = /<mark style="background-color:\s*#(aaa|aaaaaa)\b[^"]*">/i;
 // Lines that start the next annotation or section
 const HEADER = /^(<mark\b|Note$|#{1,6} |%% end annotations %%)/;
+// Skip highlights whose marked PDF text is longer than this (comments not counted)
+const MAX_CHARS = 300;
 
 for (const page of dv.pages("#zotero-item").sort(p => p.file.name)) {
   const text  = await dv.io.load(page.file.path);
@@ -16,10 +18,21 @@ for (const page of dv.pages("#zotero-item").sort(p => p.file.name)) {
   const hits = [];
   for (let i = 0; i < lines.length; i++) {
     if (!GREY.test(lines[i])) continue;
+    // The marked text is the first paragraph after the header (up to the
+    // first blank line); comment, image and page link follow after it.
     const chunk = [];
+    let marked = "";
+    let inMarked = true;
     for (let j = i + 1; j < lines.length && !HEADER.test(lines[j].trim()); j++) {
-      if (lines[j].trim()) chunk.push(lines[j].replace(/^>\s?/, ""));
+      const line = lines[j].replace(/^>\s?/, "");
+      if (!line.trim()) {
+        if (chunk.length) inMarked = false;
+        continue;
+      }
+      if (inMarked) marked += (marked ? " " : "") + line.trim();
+      chunk.push(line);
     }
+    if (marked.length > MAX_CHARS) continue;
     hits.push(chunk);
   }
   if (!hits.length) continue;
