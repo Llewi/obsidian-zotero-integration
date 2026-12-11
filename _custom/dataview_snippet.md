@@ -2,7 +2,12 @@ Dataview snippet to find grey PDF annotations in all zotero-items
 
 ```dataviewjs
 // Zotero grey = #aaaaaa (also accepts #aaa)
+// Zotero green = #5fb236
 const GREY   = /<mark style="background-color:\s*#(aaa|aaaaaa)\b[^"]*">/i;
+const GREEN = /<mark style="background-color:\s*#5fb236\b[^"]*">/i;
+
+const COLOUR_TO_EXTRACT = GREY;
+
 // Lines that start the next annotation or section
 const HEADER = /^(<mark\b|Note$|#{1,6} |%% end annotations %%)/;
 // Skip highlights whose marked PDF text is longer than this (comments not counted)
@@ -17,7 +22,7 @@ for (const page of dv.pages("#zotero-item").sort(p => p.file.name)) {
 
   const hits = [];
   for (let i = 0; i < lines.length; i++) {
-    if (!GREY.test(lines[i])) continue;
+    if (!COLOUR_TO_EXTRACT.test(lines[i])) continue;
     // The marked text is the first paragraph after the header (up to the
     // first blank line); comment, image and page link follow after it.
     const chunk = [];
